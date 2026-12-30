@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Archaeological sites of Türkiye — map, key and index</title>
+<meta name="description" content="Archaeological sites of Türkiye, Palaeolithic to Ottoman: main map with three insets, key to 81 numbered sites, and a full index of 5,421 sites. Browse page by page or download the PDF.">
+<style>
+:root{--parchment:#f4ecdc;--panel:#fbf6ea;--ink:#2e2118;--muted:#6d5b47;--bronze:#8a5a2b;--terra:#b0512f;--line:#d8c6a4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--parchment);color:var(--ink);font-family:Georgia,'Times New Roman',serif}
+.strata{height:10px;background:linear-gradient(180deg,#b0512f 0 25%,#c98a4b 25% 50%,#8a5a2b 50% 75%,#5d4030 75% 100%)}
+header,main,footer{max-width:1180px;margin:0 auto;padding:0 16px}
+header{padding-top:22px}
+.kicker{letter-spacing:.18em;text-transform:uppercase;font-size:.72rem;color:var(--terra);margin:0 0 6px}
+h1{font-size:clamp(1.5rem,4.5vw,2.4rem);margin:0 0 8px;line-height:1.15}
+.lede{margin:0 0 14px;color:var(--muted);max-width:62ch}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px}
+.actions a,.nav button{font:inherit;font-size:.95rem;color:var(--ink);background:var(--panel);border:1px solid var(--bronze);border-radius:6px;padding:8px 14px;text-decoration:none;cursor:pointer}
+.actions a.primary{background:var(--terra);border-color:var(--terra);color:#fff8ee}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+.nav .where{font-weight:bold;text-align:center}
+.nav button:disabled{opacity:.4;cursor:default}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px}
+figure img{display:block;width:100%;height:auto;border-radius:4px}
+figcaption{color:var(--muted);font-size:.9rem;padding:8px 4px 2px}
+.hint{color:var(--muted);font-size:.88rem;margin:8px 2px 20px}
+h2{font-size:1.15rem;margin:22px 0 10px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:0;margin:0;list-style:none}
+.thumbs button{width:100%;font:inherit;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px;cursor:pointer;color:var(--ink)}
+.thumbs button[aria-current="true"]{border-color:var(--terra);box-shadow:0 0 0 2px var(--terra) inset}
+.thumbs img{display:block;width:100%;height:auto;border-radius:4px}
+.thumbs span{display:block;font-size:.85rem;padding:6px 2px 2px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:20px 0}
+summary{cursor:pointer;font-weight:bold}
+details p{color:var(--muted)}
+footer{color:var(--muted);font-size:.85rem;padding:6px 16px 28px}
+@media (max-width:480px){.thumbs{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.nav button{padding:8px 10px}}
+</style>
+</head>
+<body>
+<div class="strata" aria-hidden="true"></div>
+<header>
+<p class="kicker">Anatolia · Archaeology · Cartography</p>
+<h1>Archaeological sites of Türkiye</h1>
+<p class="lede">Palaeolithic to Ottoman: main map with three insets, key to the 81 numbered sites, full index of 5,421 sites. Fourteen pages, browse below.</p>
+<div class="actions">
+<a class="primary" href="turkiye-sites-map-v2.pdf" download>Download PDF (14 pages, 9.9 MB)</a>
+<a href="https://github.com/neilbeckwith/Archaeology-Anatolia">Source and data on GitHub</a>
+</div>
+</header>
+<main>
+<div class="nav">
+<button id="prev" type="button">← Previous</button>
+<span class="where" id="where" aria-live="polite"></span>
+<button id="next" type="button">Next →</button>
+</div>
+<figure>
+<a id="full" href="pages/page-01.webp"><img id="page" src="pages/page-01.webp" alt="Page 1: main map of archaeological sites of Türkiye" width="3200" height="2261"></a>
+<figcaption id="caption"></figcaption>
+</figure>
+<p class="hint">Tap the page to open it full size, then pinch or scroll to zoom. Arrow keys change page.</p>
+<h2>All pages</h2>
+<ul class="thumbs" id="thumbs"></ul>
+<details>
+<summary>About this map and its sources</summary>
+<p>Every archaeological site Wikidata holds for Türkiye with a coordinate, ancient places from Pleiades, and UNESCO World Heritage and Tentative List sites: 5,421 sites, all with coordinates. The main map uses a Sentinel-2 cloudless 2023 basemap with three insets, period colours, and numbered markers for 81 notable sites.</p>
+<p>Sources: UNESCO World Heritage Centre; Wikidata (CC0); Pleiades (CC BY 3.0); Natural Earth; EOX Sentinel-2 cloudless 2023. The map builder script and dataset are in the GitHub repository linked above.</p>
+</details>
+</main>
+<footer>AI training and text and data mining require prior written permission from Neil Beckwith.</footer>
+<script>
+"use strict";
+var titles=["Main map","Key to the 81 numbered sites"];
+for(var i=1;i<=12;i++){titles.push("Site index, page "+i+" of 12");}
+var total=14,current=1;
+var img=document.getElementById("page"),full=document.getElementById("full"),
+where=document.getElementById("where"),caption=document.getElementById("caption"),
+prev=document.getElementById("prev"),next=document.getElementById("next"),
+thumbs=document.getElementById("thumbs");
+function pad(n){return (n<10?"0":"")+n;}
+function show(n,push){
+  current=Math.min(total,Math.max(1,n));
+  var src="pages/page-"+pad(current)+".webp";
+  img.src=src;full.href=src;
+  img.alt="Page "+current+": "+titles[current-1];
+  where.textContent="Page "+current+" of "+total;
+  caption.textContent=titles[current-1]+".";
+  prev.disabled=current===1;next.disabled=current===total;
+  var buttons=thumbs.querySelectorAll("button");
+  for(var j=0;j<buttons.length;j++){buttons[j].setAttribute("aria-current",j===current-1?"true":"false");}
+  if(push!==false){history.replaceState(null,"","#page="+current);}
+}
+for(var k=1;k<=total;k++){
+  (function(n){
+    var li=document.createElement("li"),b=document.createElement("button");
+    b.type="button";b.setAttribute("aria-current","false");
+    b.innerHTML='<img loading="lazy" src="pages/thumbs/page-'+pad(n)+'.webp" alt="" width="480" height="339"><span>'+n+". "+titles[n-1]+"</span>";
+    b.addEventListener("click",function(){show(n);window.scrollTo({top:0,behavior:"smooth"});});
+    li.appendChild(b);thumbs.appendChild(li);
+  })(k);
+}
+prev.addEventListener("click",function(){show(current-1);});
+next.addEventListener("click",function(){show(current+1);});
+document.addEventListener("keydown",function(e){
+  if(e.key==="ArrowLeft"){show(current-1);}
+  if(e.key==="ArrowRight"){show(current+1);}
+});
+var m=/#page=(\d+)/.exec(location.hash);
+show(m?parseInt(m[1],10):1,false);
+</script>
+</body>
+</html>

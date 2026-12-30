@@ -1,5 +1,7 @@
 # Archaeological sites of Türkiye — map builder (PyQGIS)
 
+**Live site:** https://neilbeckwith.github.io/Archaeology-Anatolia/ — browse the map page by page, or download the PDF.
+
 A QGIS Python script that rebuilds the map **"Archaeological sites of
 Türkiye, Palaeolithic to Ottoman"** — every archaeological site Wikidata
 holds for Türkiye with a coordinate, ancient places from Pleiades, and
@@ -7,8 +9,6 @@ UNESCO World Heritage and Tentative List sites — as a 14-page A1 vector
 PDF: the main map with three insets, a key to the 81 numbered sites, and
 a full index of all 5,421 sites.
 
-Main map only. The Istanbul–Gömeç driving-route map is a separate build
-and is not in this repo.
 
 ## What it produces
 
@@ -27,12 +27,13 @@ and is not in this repo.
 Text and symbols are vector, so the map stays sharp at any zoom; the
 satellite basemap is raster at 150 dpi (see `MAP_DPI` below).
 
-## Pre-built PDF
+## Pre-built PDF and web viewer
 
-The built map is also in this repo as `turkiye-sites-map-v2.pdf` (16 pages,
-19.9 MB) — the full version, including the Istanbul–Gömeç driving-route
-map on pages 15–16. Note the script in this repo builds the 14-page
-main-map version only; the route map is a separate build.
+The built map is in this repo as `turkiye-sites-map-v2.pdf` (14 pages,
+9.9 MB): main map, key, and full index. The live site renders the same
+14 pages as web images (`pages/page-01.webp` to `pages/page-14.webp`,
+with thumbnails in `pages/thumbs/`) behind the `index.html` viewer, with
+the PDF downloadable from the viewer.
 
 ## Requirements
 
@@ -58,6 +59,9 @@ file). 600 dpi needs >1 GB free RAM for the A1 basemap raster.
 
 ## Files
 
+- `index.html` — page-by-page web viewer for the built map.
+- `pages/` — rendered page images and thumbnails for the viewer.
+- `turkiye-sites-map-v2.pdf` — the built 14-page map.
 - `build_map.py` — the map builder (PyQGIS, headless, no GUI).
 - `download_tiles.py` — fetches the Sentinel-2 cloudless 2023 tiles
   (EOX WMTS, `s2cloudless-2023_3857`) and fills the 39 placeholder

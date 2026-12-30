@@ -1,0 +1,6 @@
+exclude:
+  - NOTICE.md
+  - build_map.py
+  - download_tiles.py
+  - make_vrt.py
+  - data

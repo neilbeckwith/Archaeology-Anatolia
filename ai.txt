@@ -1,0 +1,12 @@
+# AI use reservation for Archaeology-Anatolia.
+# Rights holder: Neil Beckwith.
+# Contact: Neil Beckwith through GitHub.
+# No AI training, fine-tuning, distillation, synthetic data generation,
+# or text and data mining by any party without prior written permission
+# from Neil Beckwith. Search indexing is governed by robots.txt.
+# Full notice: NOTICE.md in this repository.
+# Scope note: ai.txt is a reservation signal where served from a
+# website domain root. NOTICE.md carries the repository rights notice.
+
+User-Agent: *
+Disallow: /

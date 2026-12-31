@@ -2,11 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/* nb-theme: white by default; Night mode choice persists */(function(){try{var t=localStorage.getItem("nb-theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Archaeological sites of Türkiye — map, key and index</title>
 <meta name="description" content="Archaeological sites of Türkiye, Palaeolithic to Ottoman: main map with three insets, key to 81 numbered sites, and a full index of 5,421 sites. Browse page by page or download the PDF.">
 <style>
-:root{--parchment:#f4ecdc;--panel:#fbf6ea;--ink:#2e2118;--muted:#6d5b47;--bronze:#8a5a2b;--terra:#b0512f;--line:#d8c6a4}
+:root{--parchment:#ffffff;--panel:#fbf6ea;--ink:#2e2118;--muted:#6d5b47;--bronze:#8a5a2b;--terra:#b0512f;--line:#d8c6a4}
 *{box-sizing:border-box}
 body{margin:0;background:var(--parchment);color:var(--ink);font-family:Georgia,'Times New Roman',serif}
 .strata{height:10px;background:linear-gradient(180deg,#b0512f 0 25%,#c98a4b 25% 50%,#8a5a2b 50% 75%,#5d4030 75% 100%)}
@@ -37,9 +38,19 @@ details p{color:var(--muted)}
 footer{color:var(--muted);font-size:.85rem;padding:6px 16px 28px}
 @media (max-width:480px){.thumbs{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.nav button{padding:8px 10px}}
 </style>
+<style id="nb-theme-style">/* nb-theme: white default, Night mode toggle (2026-12-31) */
+:root{color-scheme:light}html[data-theme="dark"]{color-scheme:dark}
+.nb-theme-bar{display:flex;justify-content:flex-end;max-width:1180px;margin:0 auto;padding:10px 16px 0}
+.nb-theme-toggle{font:inherit;font-size:.92rem;font-weight:650;min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+.nb-theme-toggle:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+html[data-theme="dark"] .nb-theme-toggle{background:rgba(255,255,255,.08)}
+html[data-theme="dark"]{--parchment:#1d1712;--panel:#2a211a;--ink:#f4ecdc;--muted:#d3bfa3;--bronze:#d9a05b;--terra:#f0a37e;--line:#4a3a2a}
+html[data-theme="dark"] .actions a.primary{background:#b0512f;border-color:#b0512f;color:#fff8ee}
+</style>
 </head>
 <body>
 <div class="strata" aria-hidden="true"></div>
+<div class="nb-theme-bar"><button class="nb-theme-toggle" type="button" aria-pressed="false" aria-label="Night mode">Night mode</button></div>
 <header>
 <p class="kicker">Anatolia · Archaeology · Cartography</p>
 <h1>Archaeological sites of Türkiye</h1>
@@ -111,5 +122,6 @@ var m=/#page=(\d+)/.exec(location.hash);
 show(m?parseInt(m[1],10):1,false);
 </script>
 <!-- build 2026-12-30.1 -->
+<script>/* nb-theme toggle */(function(){var b=document.querySelector(".nb-theme-toggle");if(!b)return;function sync(){b.setAttribute("aria-pressed",document.documentElement.getAttribute("data-theme")==="dark"?"true":"false");}sync();b.addEventListener("click",function(){var next=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";document.documentElement.setAttribute("data-theme",next);try{localStorage.setItem("nb-theme",next);}catch(e){}sync();if(typeof window.update==="function"){try{window.update();}catch(e){}}});})();</script>
 </body>
 </html>

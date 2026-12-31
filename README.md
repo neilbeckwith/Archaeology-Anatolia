@@ -60,6 +60,7 @@ file). 600 dpi needs >1 GB free RAM for the A1 basemap raster.
 ## Files
 
 - `index.html` — page-by-page web viewer for the built map.
+- `field.html` — schematic vector flux field of Anatolian exchange, river and coastal movement, and material provenance, Bronze Age to Iron Age (live at https://neilbeckwith.github.io/Archaeology-Anatolia/field.html).
 - `pages/` — rendered page images and thumbnails for the viewer.
 - `turkiye-sites-map-v2.pdf` — the built 14-page map.
 - `build_map.py` — the map builder (PyQGIS, headless, no GUI).

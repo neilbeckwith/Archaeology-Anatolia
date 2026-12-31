@@ -2,12 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/* nb-theme: white by default; Night mode choice persists */(function(){try{var t=localStorage.getItem("nb-theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Anatolia Exchange Field — Archaeology-Anatolia</title>
 <meta name="description" content="Schematic vector flux field of exchange, river and coastal movement, and material provenance across Anatolia, Bronze Age to Iron Age.">
 <style>
 :root{--bg:#ffffff;--panel:#fbf7ef;--ink:#2e2118;--muted:#6d5b47;--bronze:#8a5a2b;--terra:#b0512f;--stone:#e8ddc9;--line:#d8c6a4;--sea:#dcecf2;--bio:#4d7c3a;--phys:#2f6f8f;--chem:#9a5a1e}
-html[data-theme="night"]{--bg:#171310;--panel:#241c16;--ink:#f2e7d5;--muted:#c9b394;--bronze:#d09a55;--terra:#e07a52;--stone:#3a2e22;--line:#5d4832;--sea:#1d3038;--bio:#8fbf6f;--phys:#7db8d4;--chem:#e0a55a}
+html[data-theme="dark"]{--bg:#171310;--panel:#241c16;--ink:#f2e7d5;--muted:#c9b394;--bronze:#d09a55;--terra:#e07a52;--stone:#3a2e22;--line:#5d4832;--sea:#1d3038;--bio:#8fbf6f;--phys:#7db8d4;--chem:#e0a55a}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,'Times New Roman',serif}
 .strata{height:10px;background:linear-gradient(180deg,#b0512f 0 25%,#c98a4b 25% 50%,#8a5a2b 50% 75%,#5d4030 75% 100%)}
@@ -54,7 +55,7 @@ footer{color:var(--muted);font-size:.85rem;padding:14px 16px 28px}
 <h1>Anatolia exchange field</h1>
 <p class="lede">A schematic vector flux field: crops, herds, people, obsidian, and metals moving between coast, river, plateau, and highland. Drag to pan, pinch or scroll to zoom, tap a hub.</p>
 </div>
-<button id="theme" type="button" aria-pressed="false">Night</button>
+<button id="theme" type="button" aria-pressed="false">Night mode</button>
 </div>
 <a class="btn" href="index.html">← Map viewer</a>
 </header>
@@ -127,10 +128,10 @@ footer{color:var(--muted);font-size:.85rem;padding:14px 16px 28px}
 <script>
 "use strict";
 var root=document.documentElement,themeBtn=document.getElementById("theme");
-function setTheme(night){root.dataset.theme=night?"night":"";themeBtn.textContent=night?"Day":"Night";themeBtn.setAttribute("aria-pressed",night?"true":"false");try{localStorage.setItem("anatolia-field-theme",night?"night":"day");}catch(e){}}
-var saved="";try{saved=localStorage.getItem("anatolia-field-theme")||"";}catch(e){}
-setTheme(saved==="night");
-themeBtn.addEventListener("click",function(){setTheme(root.dataset.theme!=="night");draw();});
+function setTheme(night){root.dataset.theme=night?"dark":"light";themeBtn.textContent=night?"Day mode":"Night mode";themeBtn.setAttribute("aria-pressed",night?"true":"false");try{localStorage.setItem("nb-theme",night?"dark":"light");}catch(e){}}
+var saved="";try{saved=localStorage.getItem("nb-theme")||"";}catch(e){}
+setTheme(saved==="dark");
+themeBtn.addEventListener("click",function(){setTheme(root.dataset.theme!=="dark");draw();});
 
 var canvas=document.getElementById("field"),ctx=canvas.getContext("2d");
 var W=1000,H=540,view={s:1,x:0,y:0},tick=0,selected=3;
@@ -178,7 +179,7 @@ function landPath(){
   ctx.beginPath();pts.forEach(function(p,i){if(i===0)ctx.moveTo(p[0],p[1]);else ctx.lineTo(p[0],p[1]);});ctx.closePath();
 }
 function drawLandscape(){
-  var night=root.dataset.theme==="night";
+  var night=root.dataset.theme==="dark";
   ctx.fillStyle=css("--sea");ctx.fillRect(-400,-400,1800,1400);
   landPath();ctx.fillStyle=night?"#3d3226":"#f3e9d2";ctx.fill();ctx.strokeStyle=css("--bronze");ctx.lineWidth=2/view.s;ctx.stroke();
   /* highlands: southern arc and eastern massif */
@@ -247,7 +248,7 @@ function drawHubs(){
     ctx.font="600 "+(12/Math.sqrt(view.s))+"px system-ui";ctx.textAlign="center";
     var label=h.name.replace(" settlement","").replace(" source zone"," source");
     var tw=ctx.measureText(label).width;
-    ctx.fillStyle=root.dataset.theme==="night"?"rgba(23,19,16,.88)":"rgba(255,255,255,.9)";
+    ctx.fillStyle=root.dataset.theme==="dark"?"rgba(23,19,16,.88)":"rgba(255,255,255,.9)";
     ctx.beginPath();ctx.roundRect(h.x-tw/2-5,h.y-r-22/Math.sqrt(view.s),tw+10,17/Math.sqrt(view.s),6);ctx.fill();
     ctx.fillStyle=css("--ink");ctx.fillText(label,h.x,h.y-r-9/Math.sqrt(view.s));
     ctx.globalAlpha=1;ctx.textAlign="left";

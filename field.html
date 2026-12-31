@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anatolia Exchange Field — Archaeology-Anatolia</title>
+<meta name="description" content="Schematic vector flux field of exchange, river and coastal movement, and material provenance across Anatolia, Bronze Age to Iron Age.">
+<style>
+:root{--bg:#ffffff;--panel:#fbf7ef;--ink:#2e2118;--muted:#6d5b47;--bronze:#8a5a2b;--terra:#b0512f;--stone:#e8ddc9;--line:#d8c6a4;--sea:#dcecf2;--bio:#4d7c3a;--phys:#2f6f8f;--chem:#9a5a1e}
+html[data-theme="night"]{--bg:#171310;--panel:#241c16;--ink:#f2e7d5;--muted:#c9b394;--bronze:#d09a55;--terra:#e07a52;--stone:#3a2e22;--line:#5d4832;--sea:#1d3038;--bio:#8fbf6f;--phys:#7db8d4;--chem:#e0a55a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,'Times New Roman',serif}
+.strata{height:10px;background:linear-gradient(180deg,#b0512f 0 25%,#c98a4b 25% 50%,#8a5a2b 50% 75%,#5d4030 75% 100%)}
+header,main,footer{max-width:1180px;margin:0 auto;padding:0 16px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-top:18px}
+.kicker{letter-spacing:.18em;text-transform:uppercase;font-size:.72rem;color:var(--terra);margin:0 0 6px;font-family:system-ui,sans-serif}
+h1{font-size:clamp(1.5rem,4.5vw,2.3rem);margin:0 0 8px;line-height:1.15}
+.lede{margin:0 0 12px;color:var(--muted);max-width:68ch}
+button,a.btn{font:inherit;font-size:.92rem;color:var(--ink);background:var(--panel);border:1px solid var(--bronze);border-radius:6px;padding:8px 13px;text-decoration:none;cursor:pointer;white-space:nowrap}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:14px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.card label{font-family:system-ui,sans-serif;font-size:.88rem;font-weight:650;display:block}
+.card .val{color:var(--terra)}
+.card small{color:var(--muted);display:block;margin-top:4px}
+input[type=range]{width:100%;accent-color:var(--terra);min-height:32px}
+.layers{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;font-family:system-ui,sans-serif}
+.layers button[aria-pressed="true"]{background:var(--terra);border-color:var(--terra);color:#fff8ee}
+.wrap{position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--sea)}
+canvas{display:block;width:100%;height:540px;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.pop{position:absolute;right:.7rem;top:.7rem;width:min(21rem,calc(100% - 1.4rem));max-height:calc(100% - 1.4rem);overflow:auto;background:var(--panel);border:2px solid var(--bronze);border-radius:10px;padding:.85rem;box-shadow:0 8px 28px rgba(46,33,24,.25)}
+.pop h2{font-size:1.05rem;margin:.1rem 2rem .35rem 0}
+.pop p{margin:.4rem 0;font-size:.94rem}
+.pop .close{position:absolute;right:.45rem;top:.45rem;padding:.2rem .6rem}
+.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:14px 0}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.tile span{color:var(--muted);font-size:.88rem;display:block}
+.tile b{font-size:1.45rem;display:block;margin:3px 0}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-family:system-ui,sans-serif;font-size:.88rem;margin:10px 2px;color:var(--muted)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:12px 0}
+summary{cursor:pointer;font-weight:bold}
+details p,details li{color:var(--muted)}
+footer{color:var(--muted);font-size:.85rem;padding:14px 16px 28px}
+@media(max-width:640px){canvas{height:430px}.pop{top:auto;bottom:.6rem;max-height:55%}}
+</style>
+</head>
+<body>
+<div class="strata" aria-hidden="true"></div>
+<header>
+<div class="top">
+<div>
+<p class="kicker">Anatolia · Exchange · Provenance</p>
+<h1>Anatolia exchange field</h1>
+<p class="lede">A schematic vector flux field: crops, herds, people, obsidian, and metals moving between coast, river, plateau, and highland. Drag to pan, pinch or scroll to zoom, tap a hub.</p>
+</div>
+<button id="theme" type="button" aria-pressed="false">Night</button>
+</div>
+<a class="btn" href="index.html">← Map viewer</a>
+</header>
+<main>
+<div class="controls">
+<div class="card"><label for="period">Time period: <span class="val" id="period-v"></span></label>
+<input id="period" type="range" min="0" max="100" value="45" step="1">
+<small>Bronze Age → Iron Age, illustrative position on a schematic timeline.</small></div>
+<div class="card"><label for="intensity">Exchange intensity: <span class="val" id="intensity-v"></span></label>
+<input id="intensity" type="range" min="0" max="100" value="60" step="1">
+<small>Relative flow speed and particle density, percent of the schematic maximum.</small></div>
+<div class="card"><label for="aridity">Climate aridity: <span class="val" id="aridity-v"></span></label>
+<input id="aridity" type="range" min="0" max="100" value="35" step="1">
+<small>Higher aridity thins inland biological flow and concentrates movement on rivers and coasts.</small></div>
+</div>
+
+<div class="layers" role="group" aria-label="Essential variable layers">
+<button type="button" data-layer="bio" aria-pressed="true">Biological</button>
+<button type="button" data-layer="phys" aria-pressed="true">Physical</button>
+<button type="button" data-layer="chem" aria-pressed="true">Chemical</button>
+<button type="button" id="reset">Reset view</button>
+</div>
+
+<div class="wrap">
+<canvas id="field" width="1000" height="560" tabindex="0" aria-label="Schematic animated vector field over Anatolia. Drag to pan, pinch or scroll to zoom, tap a labelled hub for details. Arrow keys cycle hubs, Enter opens details."></canvas>
+<article class="pop" id="pop" aria-live="polite">
+<button type="button" class="close" id="pop-close" aria-label="Close hub details">×</button>
+<h2 id="pop-title"></h2>
+<p id="pop-body"></p>
+<p><strong>Flows:</strong> <span id="pop-flows"></span></p>
+</article>
+</div>
+
+<div class="legend" aria-label="Legend">
+<span><i class="sw" style="background:var(--bio)"></i>Biological: crop and livestock dispersal, settlement growth</span>
+<span><i class="sw" style="background:var(--phys)"></i>Physical: river, coastal, and pass movement</span>
+<span><i class="sw" style="background:var(--chem)"></i>Chemical: obsidian, copper and tin, isotope provenance</span>
+<span>Arrows: schematic flow direction · Hub size: relative activity</span>
+</div>
+
+<div class="readouts">
+<div class="tile"><span>Exchange reach, illustrative</span><b id="r-reach"></b><span>km from an active hub, schematic scale</span></div>
+<div class="tile"><span>Active hubs</span><b id="r-hubs"></b><span>hubs of 12 schematic hubs at this period</span></div>
+<div class="tile"><span>Visible flow</span><b id="r-flow"></b><span>particles per minute across enabled layers, illustrative</span></div>
+<div class="tile"><span>Inland biological share</span><b id="r-bio"></b><span>percent of biological flow kept inland at this aridity</span></div>
+</div>
+
+<details>
+<summary>How to read this field</summary>
+<p>The land outline, coast, rivers, highlands, hubs, and routes are drawn schematically for teaching. Positions show relative geography, west to east and coast to plateau to highland, and the drawing carries no GIS accuracy. Hub labels stay generic, such as coastal hub, river crossing, and highland site, because the field models mechanisms rather than any single excavated site. Particle direction follows exchange routes between hubs, river and coastal corridors, and pass gateways, while the faint background arrows summarise the local pull toward active hubs and corridors.</p>
+<p>Exchange reach uses the schematic scale printed on the field, where the full west-to-east span represents about 1,600 km, and reach rises with exchange intensity and falls as aridity rises. Active hubs count the schematic hubs whose period threshold the time slider has passed, out of 12 hubs in total. Visible flow counts the animated particles crossing enabled layers each minute at the current speed, so the denominator is one minute of animation rather than a measured ancient cargo rate.</p>
+</details>
+
+<details>
+<summary>What each layer represents</summary>
+<p><strong>Biological.</strong> Seed grain, pulses, and herds move with households, marriage, tribute, and seasonal pastoral movement, and settlement growth follows reliable water and arable land. Southwest Asian founder crops include emmer and einkorn wheat, barley, lentil, pea, chickpea, bitter vetch, and flax (Weiss &amp; Zohary, 2011). Rising aridity in the model contracts this flow toward river valleys and coasts, which is a teaching simplification of settlement response to water stress.</p>
+<p><strong>Physical.</strong> Rivers, coasts, and mountain passes channel movement because bulk goods travel cheapest by water and caravans funnel through passes. Coastal hubs exchange with plateau settlements through river mouths and pass gateways, so physical particles run along those corridors in both directions. The corridors are schematic lines, and real route choice depended on season, politics, and load.</p>
+<p><strong>Chemical.</strong> Obsidian from central and eastern Anatolian volcanic sources reached sites far from its origin, and geochemical sourcing traces that movement (Chataigner et al., 1998; Rosen &amp; Tykot, 2005). Bronze required copper and tin from widely separated sources, and lead, trace-element, and tin isotope analyses of Late Bronze Age tin ingots link metal to both Taurus and Central Asian ores (Powell et al., 2022). Chemical particles therefore run from source zones toward consuming hubs, the provenance direction an analyst reconstructs in reverse.</p>
+</details>
+
+<details>
+<summary>Sources</summary>
+<p>Chataigner, C., Poidevin, J.-L., &amp; Arnaud, N. O. (1998). Turkish occurrences of obsidian and use by prehistoric peoples in the Near East from 14,000 to 6000 BP. <em>Journal of Volcanology and Geothermal Research, 85</em>(1–4), 517–537.</p>
+<p>Powell, W., Mathur, R., Bankoff, H. A., Price, M., Aydin, F., Yildirim, A., Johnson, M., Doğan, M. F., Banerjee, A., &amp; Yener, K. A. (2022). Tin from Uluburun shipwreck shows small-scale commodity exchange fueled continental tin supply across Late Bronze Age Eurasia. <em>Science Advances, 8</em>(48), eabq3766.</p>
+<p>Rosen, S. A., &amp; Tykot, R. H. (2005). Long distance trinket trade: Early Bronze Age obsidian from the Negev. <em>Journal of Archaeological Science, 32</em>(5), 775–784.</p>
+<p>Weiss, E., &amp; Zohary, D. (2011). The Neolithic Southwest Asian founder crops: Their biology and archaeobotany. <em>Current Anthropology, 52</em>(S4), S237–S254.</p>
+</details>
+</main>
+<footer>AI training and text and data mining require prior written permission from Neil Beckwith.</footer>
+<script>
+"use strict";
+var root=document.documentElement,themeBtn=document.getElementById("theme");
+function setTheme(night){root.dataset.theme=night?"night":"";themeBtn.textContent=night?"Day":"Night";themeBtn.setAttribute("aria-pressed",night?"true":"false");try{localStorage.setItem("anatolia-field-theme",night?"night":"day");}catch(e){}}
+var saved="";try{saved=localStorage.getItem("anatolia-field-theme")||"";}catch(e){}
+setTheme(saved==="night");
+themeBtn.addEventListener("click",function(){setTheme(root.dataset.theme!=="night");draw();});
+
+var canvas=document.getElementById("field"),ctx=canvas.getContext("2d");
+var W=1000,H=540,view={s:1,x:0,y:0},tick=0,selected=3;
+var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var layers={bio:true,phys:true,chem:true};
+var sliders={period:document.getElementById("period"),intensity:document.getElementById("intensity"),aridity:document.getElementById("aridity")};
+function val(id){return +sliders[id].value;}
+function periodLabel(p){return p<25?"Early Bronze Age":p<55?"Middle to Late Bronze Age":p<80?"Late Bronze to early Iron Age":"Iron Age";}
+
+/* Generic schematic hubs: x,y in a 1000 x 560 world; from = period threshold 0-100 */
+var hubs=[
+{name:"Aegean coastal hub",x:118,y:300,kind:"coast",from:0,body:"Harbour settlement exchanging coastal and island goods with the western river valleys.",flows:"Coastal movement, crops and herds inland, metals and obsidian outward."},
+{name:"Western river valley settlement",x:235,y:330,kind:"river",from:0,body:"Farming settlement on a west-flowing river corridor toward the Aegean coast.",flows:"Crop and livestock dispersal along the valley, goods downriver to the coast."},
+{name:"Black Sea coastal hub",x:430,y:118,kind:"coast",from:20,body:"Northern harbour linking coastal movement with routes over the Pontic ranges.",flows:"Coastal movement, timber and metal exchange inland through passes."},
+{name:"Central plateau settlement",x:470,y:300,kind:"plateau",from:0,body:"Large plateau settlement drawing grain, herds, and craft goods from its hinterland.",flows:"Settlement growth, caravan exchange in every direction, metal consumption."},
+{name:"Central obsidian source zone",x:545,y:360,kind:"source",from:0,body:"Volcanic source zone in central Anatolia, drawn schematically. Geochemical signatures link artefacts back to source zones of this kind.",flows:"Obsidian outward to plateau, coast, and south; isotope provenance in reverse."},
+{name:"River crossing",x:610,y:250,kind:"river",from:10,body:"Crossing point where caravan routes meet a major river corridor.",flows:"Pass and river movement, herds and grain between plateau and east."},
+{name:"Southern pass gateway",x:560,y:445,kind:"pass",from:15,body:"Gateway settlement where routes cross the southern mountain arc to the Mediterranean plain.",flows:"Caravan movement through the pass, metal and grain exchange coast to plateau."},
+{name:"Mediterranean coastal hub",x:500,y:500,kind:"coast",from:5,body:"Southern harbour receiving plateau and highland goods for coastal movement.",flows:"Coastal shipping, copper and tin flows, grain and timber exchange."},
+{name:"Eastern highland site",x:800,y:250,kind:"highland",from:25,body:"Highland settlement near headwaters, exchanging herds and metal ores with lower valleys.",flows:"Livestock movement, copper flow westward, obsidian from eastern sources."},
+{name:"Eastern obsidian source zone",x:885,y:330,kind:"source",from:0,body:"Volcanic source zone in eastern Anatolia, drawn schematically, supplying obsidian along the great river basins.",flows:"Obsidian westward and southward; provenance signatures distinguish eastern from central sources."},
+{name:"Southeast river settlement",x:720,y:420,kind:"river",from:10,body:"Settlement on the upper reaches of a south-flowing river system.",flows:"River movement south, grain and herds, metal exchange with the highlands."},
+{name:"Northeast highland hub",x:855,y:140,kind:"highland",from:55,body:"Later highland hub linking northern coast, eastern plateau, and routes beyond the schematic frame.",flows:"Iron Age exchange, livestock, and metal movement through high passes."}
+];
+/* Routes: [hubA, hubB, layer, bend] */
+var routes=[
+[0,1,"bio",-30],[1,3,"bio",-40],[3,5,"bio",-25],[5,8,"bio",-35],[8,10,"bio",30],[10,6,"bio",25],[6,3,"bio",-20],[3,2,"bio",30],[1,0,"phys",25],[0,7,"phys",-60],[7,6,"phys",20],[6,3,"phys",35],[3,2,"phys",-35],[2,11,"phys",-30],[11,8,"phys",25],[8,10,"phys",-25],[10,7,"phys",40],[5,10,"phys",35],[4,3,"chem",-25],[4,1,"chem",40],[4,7,"chem",30],[9,8,"chem",-25],[9,10,"chem",25],[8,3,"chem",45],[6,7,"chem",-20],[11,3,"chem",-55],[2,3,"chem",45]
+];
+var colors={bio:"#4d7c3a",phys:"#2f6f8f",chem:"#9a5a1e"};
+var particles=[];
+function hash(n){var x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x);}
+routes.forEach(function(r,ri){for(var i=0;i<7;i++){particles.push({r:ri,t:hash(ri*31+i*7),speed:.55+hash(ri*17+i)*.8,off:(hash(ri*13+i*3)-.5)*10});}});
+function active(h){return val("period")>=h.from;}
+function routePoint(r,t){
+  var a=hubs[r[0]],b=hubs[r[1]],mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+  var dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1;
+  var cx=mx-dy/len*r[3],cy=my+dx/len*r[3];
+  var u=1-t;
+  return{x:u*u*a.x+2*u*t*cx+t*t*b.x,y:u*u*a.y+2*u*t*cy+t*t*b.y,
+         vx:2*u*(cx-a.x)+2*t*(b.x-cx),vy:2*u*(cy-a.y)+2*t*(b.y-cy)};
+}
+function css(name){return getComputedStyle(root).getPropertyValue(name).trim();}
+function landPath(){
+  var pts=[[70,210],[150,185],[230,150],[330,128],[470,105],[620,105],[760,120],[900,95],[965,140],[940,230],[905,330],[850,430],[760,470],[660,455],[585,500],[520,525],[455,500],[380,470],[300,455],[215,430],[150,395],[95,360],[130,330],[80,300],[125,268],[70,245]];
+  ctx.beginPath();pts.forEach(function(p,i){if(i===0)ctx.moveTo(p[0],p[1]);else ctx.lineTo(p[0],p[1]);});ctx.closePath();
+}
+function drawLandscape(){
+  var night=root.dataset.theme==="night";
+  ctx.fillStyle=css("--sea");ctx.fillRect(-400,-400,1800,1400);
+  landPath();ctx.fillStyle=night?"#3d3226":"#f3e9d2";ctx.fill();ctx.strokeStyle=css("--bronze");ctx.lineWidth=2/view.s;ctx.stroke();
+  /* highlands: southern arc and eastern massif */
+  ctx.strokeStyle=night?"#8a6a45":"#c9a86f";ctx.lineWidth=10/view.s;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(250,430);ctx.quadraticCurveTo(480,470,650,430);ctx.quadraticCurveTo(780,405,880,360);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(720,180);ctx.quadraticCurveTo(840,200,905,300);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(200,205);ctx.quadraticCurveTo(450,150,700,165);ctx.stroke();
+  /* plateau shading */
+  ctx.fillStyle=night?"rgba(224,165,90,.10)":"rgba(201,138,75,.16)";
+  ctx.beginPath();ctx.ellipse(470,300,190,95,0,0,7);ctx.fill();
+  /* rivers */
+  ctx.strokeStyle=css("--phys");ctx.lineWidth=3/view.s;ctx.globalAlpha=.75;
+  var rivers=[[[300,300],[220,320],[130,305]],[[520,220],[470,160],[455,115]],[[640,300],[625,250],[610,190],[640,125]],[[800,260],[740,360],[725,470]],[[880,320],[800,400],[735,480]],[[420,360],[350,420],[300,455]]];
+  rivers.forEach(function(r){ctx.beginPath();r.forEach(function(p,i){if(i===0)ctx.moveTo(p[0],p[1]);else ctx.lineTo(p[0],p[1]);});ctx.stroke();});
+  ctx.globalAlpha=1;
+  /* labels */
+  ctx.fillStyle=css("--muted");ctx.font="italic 17px Georgia";ctx.textAlign="center";
+  ctx.fillText("Black Sea",500,70);ctx.fillText("Aegean Sea",55,335);ctx.fillText("Mediterranean Sea",430,548);
+  ctx.font="13px Georgia";ctx.fillText("central plateau",470,285);ctx.fillText("southern mountain arc",470,452);ctx.fillText("eastern highlands",815,205);
+  ctx.textAlign="left";
+}
+function drawVectors(){
+  var inten=val("intensity")/100,arid=val("aridity")/100;
+  ctx.strokeStyle=css("--bronze");ctx.globalAlpha=.34;ctx.lineWidth=1.4/view.s;
+  for(var gx=110;gx<=920;gx+=62){for(var gy=150;gy<=480;gy+=54){
+    var vx=0,vy=0;
+    hubs.forEach(function(h){if(!active(h))return;var dx=h.x-gx,dy=h.y-gy,d2=dx*dx+dy*dy+9000,w=(h.kind==="coast"?1.4:1)*inten;vx+=dx/Math.sqrt(d2)*w*9000/d2*60;vy+=dy/Math.sqrt(d2)*w*9000/d2*60;});
+    /* aridity pulls the field toward coasts and rivers, drawn as a southward and westward bias inland */
+    vx-=arid*2.2;vy+=arid*1.4;
+    var m=Math.hypot(vx,vy);if(m<.4)continue;var L=Math.min(24,6+m*2.2),ux=vx/m,uy=vy/m;
+    ctx.beginPath();ctx.moveTo(gx,gy);ctx.lineTo(gx+ux*L,gy+uy*L);
+    ctx.lineTo(gx+ux*L-uy*4-ux*6,gy+uy*L+ux*4-uy*6);ctx.moveTo(gx+ux*L,gy+uy*L);
+    ctx.lineTo(gx+ux*L+uy*4-ux*6,gy+uy*L-ux*4-uy*6);ctx.stroke();
+  }}
+  ctx.globalAlpha=1;
+}
+function drawRoutes(){
+  routes.forEach(function(r){
+    if(!layers[r[2]]||!active(hubs[r[0]])||!active(hubs[r[1]]))return;
+    ctx.strokeStyle=colors[r[2]];ctx.globalAlpha=.28;ctx.lineWidth=2/view.s;ctx.beginPath();
+    for(var i=0;i<=24;i++){var p=routePoint(r,i/24);if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);}
+    ctx.stroke();ctx.globalAlpha=1;
+  });
+}
+function drawParticles(){
+  var inten=val("intensity")/100,arid=val("aridity")/100;
+  particles.forEach(function(pt){
+    var r=routes[pt.r];if(!layers[r[2]]||!active(hubs[r[0]])||!active(hubs[r[1]]))return;
+    if(r[2]==="bio"&&hash(pt.r*7+Math.round(pt.t*10))<arid*.45&&hubs[r[1]].kind==="plateau")return;
+    var p=routePoint(r,pt.t),m=Math.hypot(p.vx,p.vy)||1,ux=p.vx/m,uy=p.vy/m;
+    var x=p.x-uy*pt.off,y=p.y+ux*pt.off,s=(3.4+inten*2.4)/Math.sqrt(view.s);
+    ctx.fillStyle=colors[r[2]];ctx.strokeStyle=colors[r[2]];
+    if(r[2]==="bio"){ctx.beginPath();ctx.ellipse(x,y,s*1.25,s*.7,Math.atan2(uy,ux),0,7);ctx.fill();}
+    else if(r[2]==="phys"){ctx.lineWidth=2.2/Math.sqrt(view.s);ctx.beginPath();ctx.moveTo(x-ux*s-uy*s*.8,y-uy*s+ux*s*.8);ctx.lineTo(x+ux*s,y+uy*s);ctx.lineTo(x-ux*s+uy*s*.8,y-uy*s-ux*s*.8);ctx.stroke();}
+    else{ctx.beginPath();ctx.moveTo(x+ux*s*1.3,y+uy*s*1.3);ctx.lineTo(x-uy*s,y+ux*s);ctx.lineTo(x-ux*s*1.3,y-uy*s*1.3);ctx.lineTo(x+uy*s,y-ux*s);ctx.closePath();ctx.fill();}
+  });
+}
+function drawHubs(){
+  hubs.forEach(function(h,i){
+    var on=active(h),r=(h.kind==="coast"||h.kind==="plateau"?10:8)/Math.sqrt(view.s);
+    ctx.globalAlpha=on?1:.28;
+    ctx.fillStyle=i===selected?css("--terra"):css("--panel");
+    ctx.strokeStyle=css("--bronze");ctx.lineWidth=2/view.s;
+    ctx.beginPath();ctx.arc(h.x,h.y,r,0,7);ctx.fill();ctx.stroke();
+    ctx.fillStyle=css("--bronze");ctx.beginPath();ctx.arc(h.x,h.y,r*.38,0,7);ctx.fill();
+    ctx.font="600 "+(12/Math.sqrt(view.s))+"px system-ui";ctx.textAlign="center";
+    var label=h.name.replace(" settlement","").replace(" source zone"," source");
+    var tw=ctx.measureText(label).width;
+    ctx.fillStyle=root.dataset.theme==="night"?"rgba(23,19,16,.88)":"rgba(255,255,255,.9)";
+    ctx.beginPath();ctx.roundRect(h.x-tw/2-5,h.y-r-22/Math.sqrt(view.s),tw+10,17/Math.sqrt(view.s),6);ctx.fill();
+    ctx.fillStyle=css("--ink");ctx.fillText(label,h.x,h.y-r-9/Math.sqrt(view.s));
+    ctx.globalAlpha=1;ctx.textAlign="left";
+  });
+}
+function drawChrome(){
+  /* north arrow, schematic scale, schematic note: screen space */
+  ctx.fillStyle=css("--ink");ctx.strokeStyle=css("--ink");ctx.lineWidth=1.6;
+  ctx.beginPath();ctx.moveTo(W-34,44);ctx.lineTo(W-27,20);ctx.lineTo(W-20,44);ctx.lineTo(W-27,37);ctx.closePath();ctx.fill();
+  ctx.font="700 13px system-ui";ctx.textAlign="center";ctx.fillText("N",W-27,60);ctx.textAlign="left";
+  var km200=200/1600*1000*view.s*fit();
+  ctx.fillRect(16,H-26,km200,5);ctx.fillStyle=css("--panel");ctx.fillRect(16+km200/2,H-26,km200/2,5);
+  ctx.strokeRect(16,H-26,km200,5);
+  ctx.fillStyle=css("--ink");ctx.font="12px system-ui";
+  ctx.fillText("0",14,H-32);ctx.fillText("100",12+km200/2,H-32);ctx.fillText("200 km, schematic scale",20+km200,H-16);
+  ctx.fillText("Schematic landscape, not GIS-accurate",16,24);
+}
+function fit(){return Math.min(W/1000,H/560);}
+function origin(){var f=fit()*view.s;return{x:(W-1000*f)/2+view.x,y:(H-560*f)/2+view.y,f:f};}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  var o=origin();
+  ctx.save();ctx.translate(o.x,o.y);ctx.scale(o.f,o.f);
+  drawLandscape();drawVectors();drawRoutes();drawParticles();drawHubs();
+  ctx.restore();drawChrome();
+}
+function update(){
+  var p=val("period"),inten=val("intensity"),arid=val("aridity");
+  document.getElementById("period-v").textContent=periodLabel(p);
+  document.getElementById("intensity-v").textContent=inten+"%";
+  document.getElementById("aridity-v").textContent=arid+"%";
+  var reach=Math.round(120+inten*7.2-arid*2.6+p*1.4);
+  var hubsOn=hubs.filter(active).length;
+  var enabled=Object.keys(layers).filter(function(k){return layers[k];}).length;
+  var flow=Math.round(enabled/3*(40+inten*3.4)*(0.55+hubsOn/12*0.45));
+  document.getElementById("r-reach").textContent=reach+" km";
+  document.getElementById("r-hubs").textContent=hubsOn+" of 12";
+  document.getElementById("r-flow").textContent=flow+" / min";
+  document.getElementById("r-bio").textContent=Math.round(100-arid*.55)+"%";
+  draw();
+}
+function show(i){
+  selected=i;var h=hubs[i];
+  document.getElementById("pop-title").textContent=h.name;
+  document.getElementById("pop-body").textContent=h.body+(active(h)?" Active at the selected period.":" Inactive at the selected period in this schematic.");
+  document.getElementById("pop-flows").textContent=h.flows;
+  document.getElementById("pop").hidden=false;draw();
+}
+function resize(){
+  var r=canvas.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,1.8);
+  canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);
+  W=r.width;H=r.height;ctx.setTransform(d,0,0,d,0,0);draw();
+}
+function clampView(){view.x=Math.min(W*.65,Math.max(-W*.65,view.x));view.y=Math.min(H*.65,Math.max(-H*.65,view.y));}
+function zoomAt(cx,cy,f){
+  var ns=Math.max(1,Math.min(4.5,view.s*f));
+  view.x=cx-(cx-view.x)*ns/view.s;view.y=cy-(cy-view.y)*ns/view.s;view.s=ns;clampView();draw();
+}
+var pointers=new Map(),gesture=null;
+function pos(e){var r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+function pick(x,y){
+  var o=origin(),wx=(x-o.x)/o.f,wy=(y-o.y)/o.f,best=0,bd=1e18;
+  hubs.forEach(function(h,i){var d=(h.x-wx)*(h.x-wx)+(h.y-wy)*(h.y-wy);if(d<bd){bd=d;best=i;}});
+  show(best);
+}
+canvas.addEventListener("pointerdown",function(e){
+  try{canvas.setPointerCapture(e.pointerId);}catch(err){}
+  var p=pos(e);pointers.set(e.pointerId,p);
+  if(pointers.size===1)gesture={type:"tap",start:p,last:p,moved:0,time:Date.now()};
+  else if(pointers.size===2){var pts=[...pointers.values()];gesture={type:"pinch",dist:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),mid:{x:(pts[0].x+pts[1].x)/2,y:(pts[0].y+pts[1].y)/2}};}
+});
+canvas.addEventListener("pointermove",function(e){
+  if(!pointers.has(e.pointerId))return;
+  var p=pos(e),prev=pointers.get(e.pointerId);pointers.set(e.pointerId,p);
+  if(pointers.size===2&&gesture&&gesture.type==="pinch"){
+    var pts=[...pointers.values()],d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),mid={x:(pts[0].x+pts[1].x)/2,y:(pts[0].y+pts[1].y)/2};
+    view.x+=mid.x-gesture.mid.x;view.y+=mid.y-gesture.mid.y;zoomAt(mid.x,mid.y,d/gesture.dist);gesture.dist=d;gesture.mid=mid;
+  }else if(gesture){
+    var dx=p.x-prev.x,dy=p.y-prev.y;gesture.moved+=Math.abs(dx)+Math.abs(dy);
+    if(gesture.moved>9){gesture.type="pan";view.x+=dx;view.y+=dy;clampView();draw();}
+    gesture.last=p;
+  }
+});
+function endPointer(e){
+  var p=pos(e);
+  if(gesture&&gesture.type==="tap"&&pointers.size===1&&Date.now()-gesture.time<600)pick(p.x,p.y);
+  pointers.delete(e.pointerId);
+  if(pointers.size===0)gesture=null;
+  else if(pointers.size===1){var only=[...pointers.values()][0];gesture={type:"pan",start:only,last:only,moved:99,time:Date.now()};}
+}
+canvas.addEventListener("pointerup",endPointer);
+canvas.addEventListener("pointercancel",endPointer);
+canvas.addEventListener("wheel",function(e){e.preventDefault();var p=pos(e);zoomAt(p.x,p.y,Math.exp(-e.deltaY*.0016));},{passive:false});
+canvas.addEventListener("dblclick",function(e){e.preventDefault();view=defaultView();draw();});
+canvas.addEventListener("keydown",function(e){
+  if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();show((selected+(e.key==="ArrowRight"?1:hubs.length-1))%hubs.length);}
+  if(e.key==="Enter"){e.preventDefault();show(selected);}
+});
+document.getElementById("pop-close").addEventListener("click",function(){document.getElementById("pop").hidden=true;canvas.focus();});
+document.getElementById("reset").addEventListener("click",function(){view=defaultView();draw();});
+document.querySelectorAll("[data-layer]").forEach(function(b){
+  b.addEventListener("click",function(){
+    var k=b.dataset.layer;layers[k]=!layers[k];
+    b.setAttribute("aria-pressed",layers[k]?"true":"false");update();
+  });
+});
+Object.keys(sliders).forEach(function(id){sliders[id].addEventListener("input",update);});
+window.addEventListener("resize",resize);
+function defaultView(){return{s:(W<640?1.75:1),x:0,y:0};}
+resize();view=defaultView();update();show(3);
+if(window.innerWidth<640)document.getElementById("pop").hidden=true;
+var visible=true;
+if("IntersectionObserver" in window){new IntersectionObserver(function(en){visible=en[0].isIntersecting;}).observe(canvas);}
+if(!reduced){(function loop(){
+  if(visible&&!document.hidden){
+    tick++;
+    var speed=(0.25+val("intensity")/100*1.5)*(1-val("aridity")/100*.25);
+    particles.forEach(function(pt){pt.t+=0.0016*pt.speed*speed;if(pt.t>1)pt.t-=1;});
+    draw();
+  }
+  requestAnimationFrame(loop);
+})();}
+</script>
+</body>
+</html>
